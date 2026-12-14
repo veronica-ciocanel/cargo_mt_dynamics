@@ -234,8 +234,8 @@ for t = 1:nT-1
     dist_minus(ec_ec_minus)   = -catminus*T;
     dist_minus(ec_eg_minus)   = -catminus*tau_cat_minus_vec(ec_eg_minus);
     dist_minus(eg_ec_minus)   = -catminus*(T - tau_grow_minus_vec(eg_ec_minus));
-    % As used for the published results (the plus-end analogue uses tau_cat)
-    dist_minus(eg_c_eg_minus) = -catminus*tau_grow_minus_vec(eg_c_eg_minus);
+
+    dist_minus(eg_c_eg_minus) = -catminus*tau_cat_minus_vec(eg_c_eg_minus);
 
     % Shrinking releases tubulin into the delayed pool
     if limited_polydepoly == 1
@@ -295,6 +295,10 @@ for t = 1:nT-1
     exitstate_plus([eg_ec_plus; ec_ec_plus])               = 2;
     exitstate_minus([eg_eg_minus; ec_eg_minus; eg_c_eg_minus]) = 1;
     exitstate_minus([eg_ec_minus; ec_ec_minus])                = 2;
+
+    % Alter exit states if completely depolymerized to growting state
+    exitstate_minus(completecat) = 1;
+    exitstate_plus(completecat) = 1;
 
     if limited_polydepoly == 1
         % Growth speed depends on free tubulin
