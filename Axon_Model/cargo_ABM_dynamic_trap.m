@@ -8,16 +8,18 @@ else
     cargo_mode = 'distal';
 end
 
+load('16-Dec-2026_proximal_boundaryTB-1_cat_angle-nearest_mt.mat')
+
 % USER INPUT REQUIRED:
 % Run MT_axon_exec.m for the matching proximal or distal scenario. Prepare
 % endpoint arrays from axotomy through 10 min post-axotomy,
 % sampled once per second, including both endpoints (601 samples total).
 % Required array size is numMT-by-601-by-numTrials for each variable.
 % Replace these empty placeholders with your generated data.
-xmin_postax = [];
-ymin_postax = [];
-xplus_postax = [];
-yplus_postax = [];
+xmin_postax = xmin_track(:,3600:3600+600,:);
+ymin_postax = ymin_track(:,3600:3600+600,:);
+xplus_postax = xplus_track(:,3600:3600+600,:);
+yplus_postax = yplus_track(:,3600:3600+600,:);
 
 if isempty(xmin_postax) || isempty(ymin_postax) || ...
         isempty(xplus_postax) || isempty(yplus_postax) || ...
@@ -33,7 +35,7 @@ end
 %% code options
 post_proc = 1;
 save_data = 0;
-video = 1;
+video   = 0;
 cmin    = [238/255 130/255 238/255];  % magenta/purple: minus end
 cplus   = [21/255 244/255 238/255];   % light blue: plus end
 

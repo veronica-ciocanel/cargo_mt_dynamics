@@ -4,7 +4,7 @@ alpha = 0.2;
 alpha_trans = 0.8;
 %% MTS
 timesteps = 600; %seconds
-trials = 20;
+trials = size(xmin_postax, 3);
 pm_mts = zeros(2,domain_width,timesteps+1,trials);
 end_lengths_mts = [];
 for k = 1:trials
@@ -35,7 +35,7 @@ for k = 1:trials
     end_lengths_mts = [end_lengths_mts;vecnorm(plus_end-minus_end)];
 end
 
-figure(10)
+figure()
 histogram(end_lengths_mts,'Normalization','Probability')
 title('MT Ending Lengths - all trials')
 ylabel('Probability')
@@ -92,7 +92,7 @@ end
 time_heat_map = time_vec'*ones(1,length(x_kden));
 domain_heat_map = ones(length(time_vec),1)*x_kden;
 mean_plus_cargo = squeeze(mean_pm_cargo(1,:,:))';
-fig = figure(3);
+fig = figure(2);
 tiledlayout(2, 2, 'TileSpacing', 'compact');
 nexttile
 pcolor(domain_heat_map,time_heat_map,mean_plus_cargo);

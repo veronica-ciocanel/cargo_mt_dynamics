@@ -90,7 +90,7 @@ else %if not on
     ca_rate = 1;
 end
 
-ca_time_on = 120; %calcium on time
+ca_time_on  = 120; %calcium turned on time
 ca_time_off = 180; %calcium off time
 
 %% Shared model parameters
@@ -231,7 +231,7 @@ plus_end_out_count = zeros(1, length(timevec));
 minus_end_out_count = zeros(1, length(timevec));
 
 %initialize death count, microtubule length, tubulin in
-%microtubule and free tubuline
+%microtubule and free tubulin
 death_count = zeros(nr_MTs, length(timevec));
 death_counter = 0; % counter for deaths
 
@@ -255,7 +255,7 @@ distplusvec_cat_mat = distminusvec_cat_mat;
 distminusvec_grow_mat = zeros(nr_MTs,length(timevec));
 distplusvec_grow_mat = distminusvec_cat_mat;
 
-%Calculate b for the length-dependent catastrphe rate:
+%Calculate b for the length-dependent catastrophe rate:
 %1/mean_growth_plus = b + gamma*char_length
 
 % Note: b_plus,b_minus can be negative
@@ -567,7 +567,7 @@ for ind = 1:length(timevec)-1
     xplus(completecat,t+1) = xmin(completecat,t+1) + seed_leng.*cosd(MTangle(completecat));
     yplus(completecat,t+1) = ymin(completecat,t+1) + seed_leng.*sind(MTangle(completecat));
 
-    %correct for mt's that completely catastrophed
+    %correct for MTs that completely catastrophed
     if limited_polydepoly == 1
         tub_mt(completecat,t+1) = 0;
         exit_freetub_aftercat = exit_freetub_aftercat + sum(distplusvec_temp(completecat) + distminusvec_temp(completecat))+ sum(leng_mt(completecat,t));
