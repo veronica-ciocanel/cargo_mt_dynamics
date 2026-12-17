@@ -5,6 +5,10 @@ confinement and feedback-based nucleation drive healthy axonal microtubule
 organization and rearrangement after axotomy," by Hannah Scanlon and Veronica
 Ciocanel.
 
+## MT Minimal Model
+
+The minimal microtubule model simulates individual microtubule turnover dynamics at the plus and minus ends of filaments. This stochastic CTMC model accompanies the paper by Nelson, Rolls, Ciocanel, and McKinley, (2024). Minimal Mechanisms of Microtubule Length Regulation in Living Cells. Bulletin of Mathematical Biology, 86, 58. https://doi.org/10.1007/s11538-024-01279-z.
+
 ## Axon model
 
 The axon model simulates microtubule organization and cargo transport in a neuronal axon under
