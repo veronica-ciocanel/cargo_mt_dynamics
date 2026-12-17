@@ -4,40 +4,42 @@ addpath(fullfile(fileparts(mfilename('fullpath')),'functions'));
 % USER INPUT REQUIRED:
 % Generate healthy-MT trajectories with MT_axon_exec.m, then prepare these
 % arrays from a 2-minute segment (one sample per second, including both ends):
-%   xmin_hr6, ymin_hr6, xplus_hr6, yplus_hr6, mtangle_hr6
-% Each array must be numMT-by-121-by-numTrials. Derive mtangle_hr6 in degrees
-% from the endpoints at each time point (atan2d(yplus_hr6-ymin_hr6,
-% xplus_hr6-xmin_hr6)).
+%   xmin, ymin, xplus, yplus, mtangle
+% Each array must be numMT-by-121-by-numTrials. Derive mtangle in degrees
+% from the endpoints at each time point (atan2d(yplus-ymin,
+% xplus-xmin)).
 % Replace the empty placeholders with your generated data.
-xmin_hr6 = [];
-ymin_hr6 = [];
-xplus_hr6 = [];
-yplus_hr6 = [];
-mtangle_hr6 = [];
 
-if isempty(xmin_hr6) || isempty(ymin_hr6) || isempty(xplus_hr6) || ...
-        isempty(yplus_hr6) || isempty(mtangle_hr6) || ...
-        ~isequal(size(xmin_hr6), size(ymin_hr6), size(xplus_hr6), ...
-        size(yplus_hr6), size(mtangle_hr6)) || size(xmin_hr6, 2) ~= 121
+load('16-Dec-2026_healthy_boundaryTB-1_cat_angle-nearest_mt.mat')
+xmin = xmin_track(:,end-120:end,:);
+ymin = ymin_track(:,end-120:end,:);
+xplus = xplus_track(:,end-120:end,:);
+yplus = yplus_track(:,end-120:end,:);
+mtangle = mtangle_track(:,end-120:end,:);
+
+if isempty(xmin) || isempty(ymin) || isempty(xplus) || ...
+        isempty(yplus) || isempty(mtangle) || ...
+        ~isequal(size(xmin), size(ymin), size(xplus), ...
+        size(yplus), size(mtangle)) || size(xmin, 2) ~= 121
     error('cargo_ABM_dynamic_periodic:MissingMTData', ...
         ['Provide matching MT endpoint and angle arrays with 121 samples ' ...
         'per trial (0-120 seconds) in the USER INPUT block.']);
 end
 
 %% code options
-%rng(1)
+
 tic
-post_proc = 1;
-save_data = 0;
-video = 1;
+post_proc = 1;  % Plot processing figures
+save_data = 0;  % Save data
+video     = 1;  % Illustrate and save video
 
 cmin    = [238/255 130/255 238/255];  % magenta/purple: minus end
 cplus   = [21/255 244/255 238/255];   % light blue: plus end
 
 
 %% parameter initialization
-trials = size(xmin_hr6, 3);
-num_mt = size(xmin_hr6, 1);
+trials = size(xmin, 3);
+num_mt = size(xmin, 1);
 num_particles = 100;
 duration = 2; %minutes
 dt = .01; % time step, seconds
@@ -62,8 +64,8 @@ results = struct;
 for k = 1:trials
     k
     %% set up MTs
-    MT_curr = [xmin_hr6(:,1,k),ymin_hr6(:,1,k),xplus_hr6(:,1,k),yplus_hr6(:,1,k)];
-    MTangle_curr = mtangle_hr6(:,1,k);
+    MT_curr = [xmin(:,1,k),ymin(:,1,k),xplus(:,1,k),yplus(:,1,k)];
+    MTangle_curr = mtangle(:,1,k);
     [MTs_new,angles_new,mt_connection,true_ends,mt_parent] = ...
         adjust_MTs_period(MT_curr,MTangle_curr,domain_width);
     
@@ -129,8 +131,8 @@ for k = 1:trials
         if  mod(t,1/dt)==1
             second = floor(t*dt);
             
-            MT_curr = [xmin_hr6(:,1+second,k),ymin_hr6(:,1+second,k),xplus_hr6(:,1+second,k),yplus_hr6(:,1+second,k)];
-            MTangle_curr = mtangle_hr6(:,1+second,k);
+            MT_curr = [xmin(:,1+second,k),ymin(:,1+second,k),xplus(:,1+second,k),yplus(:,1+second,k)];
+            MTangle_curr = mtangle(:,1+second,k);
             [MTs_new,angles_new,mt_connection,true_ends,mt_parent,s_new] = ...
                 update_periodic_MTs(MT_curr,MTangle_curr,domain_width, ...
                 x_new,s_new,mt_parent);
@@ -307,74 +309,70 @@ for i = 1:trials
                             'Bandwidth', bandwidth);
 end
 
-y_plus  = mean(fp)';
-dy_plus = std(fp)';
-y_minus  = mean(fm)';
-dy_minus = std(fm)';
-alpha = 0.2;         % transparency of standard deviation cloud
+x = x_kden(:);
+x_band = [x; flipud(x)];
 
-figure
+y_plus   = mean(fp, 1).';
+dy_plus  = std(fp, 0, 1).';
+y_minus  = mean(fm, 1).';
+dy_minus = std(fm, 0, 1).';
+
+figure()
 hold on
-%plot(x_kden,fp,'b')
-plot(x_kden,mean(fp),'b','LineWidth',2);
-p(2) = fill([x_kden';flipud(x_kden')],[y_plus-dy_plus;flipud(y_plus+dy_plus)],'b','HandleVisibility','off');
-set(p(2),'FaceColor','b','EdgeColor','b',...
-    'FaceAlpha',alpha,'EdgeAlpha',alpha,'HandleVisibility','off');
-%plot(x_kden,fm,'r')
-plot(x_kden,mean(fm),'r','LineWidth',2);
-m(2) = fill([x_kden';flipud(x_kden')],[y_minus-dy_minus;flipud(y_minus+dy_minus)],'b','HandleVisibility','off');
-set(m(2),'FaceColor','r','EdgeColor','r',...
-    'FaceAlpha',alpha,'EdgeAlpha',alpha,'HandleVisibility','off');
+
+fill(x_band, [y_plus - dy_plus; flipud(y_plus + dy_plus)], 'b', ...
+    'FaceAlpha', 0.2, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+fill(x_band, [y_minus - dy_minus; flipud(y_minus + dy_minus)], 'r', ...
+    'FaceAlpha', 0.2, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+
+plot(x, y_plus, 'b', 'LineWidth', 2);
+plot(x, y_minus, 'r', 'LineWidth', 2);
+ylim([0 0.03])
 
 xlabel('Domain ($\mu$m)','Interpreter','Latex')
 ylabel('Cargo Density')
-%title('Average Cargo Density')
 legend('Plus Cargo','Minus Cargo')
 set(gca,'FontSize',14)
 
 %% Effective Velocity
 eff_velocity = cell2mat(results.eff_vel_30);
 
-figure
+figure()
 hold on
 histogram(eff_velocity(1,:),'FaceColor','b','FaceAlpha',0.65,'BinWidth',0.025)
 histogram(eff_velocity(2,:),'FaceColor','r','FaceAlpha',0.65,'BinWidth',0.025)
-%title('Effective Velocity')
 legend('Plus Cargo','Minus Cargo')
 xlabel('Effective Velocity ($\mu$m/s)','Interpreter','Latex')
 set(gca,'FontSize',14)
+
 %% proportion in transport
 RGB = get(groot,"FactoryAxesColorOrder");
-figure(6)
+figure()
 hold on
-% plot(time_vec,100*mean(results.transport_prop),'Color',RGB(3,:),'LineWidth',2)
-% plot(time_vec,100-100*mean(results.transport_prop),'Color',RGB(4,:),'LineWidth',2)
-% %plot(time_vec,mean(results.transport_prop_plus),'LineWidth',2)
-% %plot(time_vec,mean(results.transport_prop_minus),'LineWidth',2)
 
-y_transport  = mean(100*results.transport_prop);
-dy_transport = std(100*results.transport_prop);
-diff_prop = 1-results.transport_prop;
-y_diffusion = mean(100*diff_prop);
-dy_diffusion = std(100*diff_prop);
+t = time_vec(:);
+t_band = [t; flipud(t)];
 
-alpha = 0.2;         % transparency of standard deviation cloud
-%plot(x_kden,fp,'b')
-plot(time_vec,y_transport,'Color',RGB(3,:),'LineWidth',2);
-p(2) = fill([time_vec,fliplr(time_vec)],[y_transport-dy_transport,fliplr(y_transport+dy_transport)],'b','HandleVisibility','off');
-set(p(2),'FaceColor',RGB(3,:),'EdgeColor',RGB(3,:),...
-    'FaceAlpha',alpha,'EdgeAlpha',alpha,'HandleVisibility','off');
-%plot(x_kden,fm,'r')
-plot(time_vec,y_diffusion,'Color',RGB(4,:),'LineWidth',2);
-p(2) = fill([time_vec,fliplr(time_vec)],[y_diffusion-dy_diffusion,fliplr(y_diffusion+dy_diffusion)],'r','HandleVisibility','off');
-set(p(2),'FaceColor',RGB(4,:),'EdgeColor',RGB(4,:),...
-    'FaceAlpha',alpha,'EdgeAlpha',alpha,'HandleVisibility','off');
+transport_pct = 100 * results.transport_prop;
+diffusion_pct = 100 - transport_pct;
 
+y_transport  = mean(transport_pct, 1).';
+dy_transport = std(transport_pct, 0, 1).';
+y_diffusion  = mean(diffusion_pct, 1).';
+dy_diffusion = std(diffusion_pct, 0, 1).';
 
-%legend('transport','diffusion')
+fill(t_band, [y_transport - dy_transport; flipud(y_transport + dy_transport)], ...
+    RGB(3,:), 'FaceAlpha', 0.2, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+fill(t_band, [y_diffusion - dy_diffusion; flipud(y_diffusion + dy_diffusion)], ...
+    RGB(4,:), 'FaceAlpha', 0.2, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+
+plot(t, y_transport, 'Color', RGB(3,:), 'LineWidth', 2);
+plot(t, y_diffusion, 'Color', RGB(4,:), 'LineWidth', 2);
+
+legend('transport','diffusion')
 xlabel('Time (sec)')
 ylabel('% of cargo')
-%title('Proportion of Particles in Transport')
+title('Proportion of Particles in Transport')
 set(gca,'FontSize',14)
 ylim([0,100])
 xlim([0,120])

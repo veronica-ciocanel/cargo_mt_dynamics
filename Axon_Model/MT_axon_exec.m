@@ -6,7 +6,7 @@
 %clear
 addpath('functions')
 
-%% User flags fo output
+%% User flags for output
 ind_fig   = 0;  % 1 if saving video of the evolution of the MT through time
 plotfigs  = 1;  % 1 if plotting figs for MT length, fluor., switching, etc., 0 if not
 save_data = 0;  % 1 if saving data from this simulation run
