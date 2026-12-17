@@ -365,7 +365,7 @@ for t = 1:nT-1
             plot(mt(l,:), [yrand(l), yrand(l)], 'Color', 'k', 'LineWidth', 6);
         end
         hold off
-        xlim([-100, 100])
+        xlim([-100, 200])
         ylim([0, 1])
         title(['time: ' num2str(timevec(t)) ' min'])
         set(gca, 'FontSize', 20)
